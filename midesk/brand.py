@@ -114,5 +114,16 @@ patch("flutter/lib/models/model.dart", [
      r"\g<1>reconnect(dialogManager, sessionId, true);"),
 ])
 
+# Interface clássica (Sciter), usada só na versão Windows 32 bits.
+patch("src/ui/index.tis", [
+    (r"https?://rustdesk\.com(/[^'\"]*)?", REPO_URL),
+    (r'\{is_custom_client && handler\.get_builtin_option\("hide-powered-by-me"\) != "Y" \?', "{false ?"),
+    (r"Copyright &copy; (\d{4}) Purslane Tech Pte\. Ltd\.",
+     rf"Copyright &copy; \g<1> {APP}<br />Baseado no RustDesk, Copyright &copy; Purslane Tech Pte. Ltd. (AGPL-3.0)"),
+])
+patch("src/ui/install.tis", [
+    (r"https?://rustdesk\.com/privacy", REPO_URL),
+])
+
 print(f"[brand] app={APP} servidor={'próprio: ' + SERVER if SERVER else 'público (padrão)'} "
       f"chave={'própria' if KEY else 'padrão'}")

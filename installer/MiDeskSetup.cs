@@ -26,7 +26,7 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyTitle("MiDESK Setup")]
 [assembly: System.Reflection.AssemblyProduct("MiDESK")]
 [assembly: System.Reflection.AssemblyDescription("Instalador e atualizador do MiDESK")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.0.0")]
 
 namespace MiDesk
 {
@@ -59,6 +59,8 @@ namespace MiDesk
         public static string TagFile { get { return Path.Combine(UpdaterDir, "installed-tag.txt"); } }
         public static string LogFile { get { return Path.Combine(UpdaterDir, "updater.log"); } }
         public static string TaskName { get { return BuildConfig.AppName + " Update"; } }
+        // Windows 32 bits recebe o pacote x86 (interface clássica); 64 bits continua no x86_64.
+        public static string AssetSuffix { get { return Environment.Is64BitOperatingSystem ? BuildConfig.AssetSuffix : "-x86.exe"; } }
         const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\";
 
         public static WebClient NewClient()
@@ -82,7 +84,7 @@ namespace MiDesk
                 string name = (string)asset["name"];
                 string url = (string)asset["browser_download_url"];
                 string lower = name.ToLowerInvariant();
-                if (lower.EndsWith(BuildConfig.AssetSuffix)) { r.ExeName = name; r.ExeUrl = url; }
+                if (lower.EndsWith(AssetSuffix)) { r.ExeName = name; r.ExeUrl = url; }
                 else if (lower == "sha256sums.txt") r.SumsUrl = url;
                 else if (lower == (BuildConfig.AppName + "-Setup.exe").ToLowerInvariant()) { r.SetupName = name; r.SetupUrl = url; }
             }
@@ -431,7 +433,7 @@ namespace MiDesk
             try
             {
                 Release r = Core.GetLatest();
-                if (r.ExeUrl == null) { Fail("A release " + r.Tag + " não tem o arquivo do Windows (*" + BuildConfig.AssetSuffix + ")."); return; }
+                if (r.ExeUrl == null) { Fail("A release " + r.Tag + " não tem o arquivo do Windows (*" + Core.AssetSuffix + ")."); return; }
 
                 string dir = Path.Combine(Path.GetTempPath(), BuildConfig.AppName);
                 Directory.CreateDirectory(dir);
