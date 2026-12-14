@@ -62,6 +62,10 @@ jobs:
         with:
           submodules: recursive
 
+      # A imagem windows-2022 do GitHub deixou de trazer o unzip (usado pelo flutter-action e pelo build).
+      - name: Install unzip
+        run: choco install unzip -y --no-progress
+
       - name: Apply MiDESK branding and server
         shell: bash
         env:
@@ -279,6 +283,10 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           submodules: recursive
+
+      # A imagem windows-2022 do GitHub deixou de trazer o unzip (usado pelo flutter-action e pelo build).
+      - name: Install unzip
+        run: choco install unzip -y --no-progress
 
       - name: Apply MiDESK branding and server
         shell: bash
